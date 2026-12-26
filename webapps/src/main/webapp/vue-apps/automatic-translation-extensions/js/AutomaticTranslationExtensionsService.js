@@ -15,6 +15,10 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+// Requests in progress, by address: the callers that ask the same one
+// meanwhile get its answer
+const inFlight = {};
+
 export function fetchAutoTranslation(content, lang) {
   if (!lang){
     lang = eXo.env.portal.language;
@@ -35,17 +39,41 @@ export function fetchAutoTranslation(content, lang) {
   });
 }
 
+export function isEnabled() {
+  const url = `${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/isEnabled`;
+  if (!inFlight[url]) {
+    inFlight[url] = fetch(url, {
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      method: 'GET'
+    }).then(resp => {
+      if (resp && resp.ok) {
+        return resp.text();
+      } else {
+        throw new Error('Unable to get automatic translation configuration');
+      }
+    }).then(text => text === 'true')
+      .finally(() => delete inFlight[url]);
+  }
+  return inFlight[url];
+}
+
 export function getFeaturesOptions() {
-  return fetch(`${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/getFeaturesOptions`, {
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    method: 'GET'
-  }).then(resp => {
-    if (resp && resp.ok) {
-      return resp.json();
-    } else {
-      throw new Error('Unable to get automatic translation Features Options');
-    }
-  });   
+  const url = `${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/getFeaturesOptions`;
+  if (!inFlight[url]) {
+    inFlight[url] = fetch(url, {
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      method: 'GET'
+    }).then(resp => {
+      if (resp && resp.ok) {
+        return resp.json();
+      } else {
+        throw new Error('Unable to get automatic translation Features Options');
+      }
+    }).finally(() => delete inFlight[url]);
+  }
+  return inFlight[url];
 }

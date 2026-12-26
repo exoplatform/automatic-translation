@@ -17,6 +17,15 @@
 
 import './initComponents.js';
 import {initExt} from './extensions.js';
+import * as  automaticTranslationExtensionsService from '../js/AutomaticTranslationExtensionsService.js';
+
+// the extensions of a page use the service defined first, whose requests in
+// progress they then share
+if (!Vue.prototype.$automaticTranslationExtensionsService) {
+  window.Object.defineProperty(Vue.prototype, '$automaticTranslationExtensionsService', {
+    value: automaticTranslationExtensionsService,
+  });
+}
 
 export function init() {
   initExt();
