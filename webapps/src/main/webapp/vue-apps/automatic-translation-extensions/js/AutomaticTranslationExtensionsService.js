@@ -39,8 +39,7 @@ export function fetchAutoTranslation(content, lang) {
   });
 }
 
-export function isEnabled() {
-  const url = `${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/isEnabled`;
+function fetchShared(url, readResponse, errorMessage) {
   if (!inFlight[url]) {
     inFlight[url] = fetch(url, {
       headers: {
@@ -49,31 +48,23 @@ export function isEnabled() {
       method: 'GET'
     }).then(resp => {
       if (resp && resp.ok) {
-        return resp.text();
+        return readResponse(resp);
       } else {
-        throw new Error('Unable to get automatic translation configuration');
-      }
-    }).then(text => text === 'true')
-      .finally(() => delete inFlight[url]);
-  }
-  return inFlight[url];
-}
-
-export function getFeaturesOptions() {
-  const url = `${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/getFeaturesOptions`;
-  if (!inFlight[url]) {
-    inFlight[url] = fetch(url, {
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      method: 'GET'
-    }).then(resp => {
-      if (resp && resp.ok) {
-        return resp.json();
-      } else {
-        throw new Error('Unable to get automatic translation Features Options');
+        throw new Error(errorMessage);
       }
     }).finally(() => delete inFlight[url]);
   }
   return inFlight[url];
+}
+
+export function isEnabled() {
+  return fetchShared(`${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/isEnabled`,
+    resp => resp.text().then(text => text === 'true'),
+    'Unable to get automatic translation configuration');
+}
+
+export function getFeaturesOptions() {
+  return fetchShared(`${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/getFeaturesOptions`,
+    resp => resp.json(),
+    'Unable to get automatic translation Features Options');
 }
