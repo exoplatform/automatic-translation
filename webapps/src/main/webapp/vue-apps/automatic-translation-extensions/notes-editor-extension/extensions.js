@@ -15,19 +15,8 @@
 */
 
 export function initExt() {
-  fetch(`${eXo.env.portal.context}/${eXo.env.portal.rest}/automatic-translation/isEnabled`, {
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    method: 'GET'
-  }).then(resp => {
-    if (resp && resp.ok) {
-      return resp.text();
-    } else {
-      throw new Error('Unable to get automatic translation configuration');
-    }
-  }).then(result => {
-    if (result === 'true') {
+  Vue.prototype.$automaticTranslationExtensionsService.isEnabled().then(enabled => {
+    if (enabled) {
       Vue.prototype.$automaticTranslationExtensionsService.getFeaturesOptions().then(data => {
         let featuresOptions = {
           notesTranslateEdition: true,
